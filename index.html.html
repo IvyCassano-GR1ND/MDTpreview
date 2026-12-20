@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>眼科 MDT 协作小助手｜会诊流程演示</title>
+
+</head>
+<body>
+<main id="showcase">
+<style>
+:root{color-scheme:light;--background:#fff;--foreground:#173147;--muted-foreground:#52677a;--viz-series-1:#2367ac;--viz-series-2:#168276}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fa;color:#173147;font:15px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+button,input,select{font:inherit}
+button,summary{cursor:pointer;touch-action:manipulation}
+button{background:transparent;color:inherit;border:0}
+button:focus-visible,summary:focus-visible{outline:3px solid #3a87e8;outline-offset:2px}
+button{transition:background-color .16s,color .16s}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+#showcase{position:relative;min-height:100vh}
+.mast{border-bottom:1px solid #dbe5ee;background:white}
+.lineup{display:flex;align-items:center;justify-content:space-between;margin:auto;max-width:1190px;padding:17px 32px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;color:#153f6e;font-weight:650}
+.brand svg{height:36px;width:40px}
+.mast nav{display:flex;gap:5px}
+.mast button,.restart{padding:8px 15px;font-size:14px;color:#536982;border-radius:9px;font-weight:500}
+.mast button[aria-pressed=true]{color:#174e89;background:#eaf2fc;font-weight:600}
+.mast button:hover,.restart:hover{background:#f1f6fa;color:#184e81}
+#showcase .layout{max-width:1100px;margin:auto;padding:34px 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,460px);gap:6%;align-items:start}
+#showcase .eyebrow{display:flex;align-items:center;gap:8px;color:#176d62;font-weight:600;font-size:13px;letter-spacing:1px}
+.eyebrow:before{content:"";display:block;width:8px;height:8px;background:#198879;border-radius:50%;box-shadow:0 0 0 4px #e1f2ee}
+#showcase h1{font-size:clamp(24px,2.45vw,34px);line-height:1.35;font-weight:650;letter-spacing:-.5px;margin-top:10px}
+.intro{color:#51677e;line-height:1.8;margin:9px 0 21px;font-size:15px}
+#showcase .labelrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#showcase h2{font-size:17px;font-weight:650}
+#showcase .restart{display:flex;align-items:center;gap:5px;padding:6px 4px;color:#3f668b;font-size:13px}
+#showcase .switches{display:grid;gap:7px}
+#showcase .jump{border:1px solid #dfe7ef;padding:11px 15px;display:flex;align-items:center;gap:12px;background:white;border-radius:14px;text-align:left;width:100%;color:#233f59}
+.jump>svg{width:21px;height:21px;flex:none;color:#487196;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.jump>span{display:grid;gap:1px}
+.jump b{font-weight:600;font-size:15px}
+.jump small{font-size:12px;color:#5b7185}
+.jump:after{content:"›";margin-left:auto;font-size:22px;line-height:1;color:#6b8298}
+#showcase .jump:hover{border-color:#81a6cf}
+#showcase .jump[aria-pressed=true]{background:#e5effd;border-color:#729ed0;color:#124f92;box-shadow:inset 3px 0 #2c68ab}
+#showcase .jump[aria-pressed=true] svg{color:#195898}
+#showcase .jump[aria-pressed=true] small{color:#345d88}
+.reminders{margin-top:22px;border-top:1px solid #d2dfe9;padding-top:18px}
+.reminders h2{display:flex;align-items:center;gap:7px}
+.reminders h2 svg{width:20px;height:20px;stroke:#147769;stroke-width:1.7;fill:none}
+.reminders p{margin-top:7px;font-size:14px;color:#496077}
+.reminders strong{color:#146d63}
+.reminders button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 0;font-size:14px;color:#205990;border-bottom:1px solid #dfe8f0}
+.reminders button:hover{text-decoration:underline}
+.reminders button span{flex:none}
+.reminders .status{padding-top:9px;font-size:12px;color:#48647c}
+#mdt-desk .screen-wrap{padding:0}
+#mdt-desk .screen{border:5px solid white;box-shadow:0 15px 45px #183d6615,0 0 0 1px #cfdfed;max-height:min(880px,calc(100vh - 150px));min-height:555px;overflow:auto;scrollbar-width:thin;scrollbar-color:#bdcfe3 transparent}
+#mdt-desk .screen .bar{position:sticky;top:0;z-index:1}
+#mdt-desk .screen .inside{min-height:510px}
+#showcase .device{position:sticky;top:20px;min-width:0}
+#showcase .disclaimer{font-size:12px;color:#647a8e;text-align:center;margin-top:14px}
+#showcase .flow-view{max-width:1040px;margin:30px auto;padding:0 32px}
+#showcase .paper-sheet{background:white;padding:30px 38px;border:1px solid #dce6ef;border-radius:22px}
+#showcase .flow-view h2{font-size:24px}
+#showcase #mdt-route .roles{margin:24px 0}
+#showcase #mdt-route .caption,#showcase #mdt-route .link{font-size:14px}
+#showcase #mdt-route .condition{margin-top:14px;padding:16px 12px}
+#showcase #mdt-route .paths section{font-size:14px}
+#showcase .flow-foot{margin:25px 0 5px;border-top:1px solid #dce6ef;padding-top:20px;font-size:15px;line-height:1.8}
+#showcase .flow-foot .start{display:block;background:#1e508a;border-radius:10px;padding:10px 20px;color:#fff;margin-top:19px}
+#showcase .mobile-tip{display:none}
+@media(max-width:840px){
+.lineup{padding:13px 16px}.brand{font-size:16px}.brand svg{width:32px}
+#showcase .layout{padding:20px 15px;display:flex;flex-direction:column;gap:18px;max-width:590px}
+#showcase .info-col{display:contents}
+#showcase .layout>*{width:100%}
+#showcase .headline{display:none}
+#showcase .device{position:static}
+#showcase .jump{justify-content:center;padding:10px 4px;border-radius:10px;min-height:44px}
+#showcase .jump[aria-pressed=true]{box-shadow:inset 0 -2px #2c68ab}
+.jump small,.jump:after,.jump>svg{display:none}
+.jump b{font-size:13px}
+#showcase .switches{grid-template-columns:repeat(6,1fr);gap:6px}
+.jump{grid-column:span 2}.jump:nth-child(n+4){grid-column:span 3}
+#showcase .reminders{order:4;margin:0}
+#showcase .mobile-tip{display:block;font-size:13px;color:#47627a;margin-top:10px}
+#mdt-desk .screen{max-height:none;min-height:0;border-width:2px}
+#showcase .flow-view{margin:16px auto;padding:0 12px}
+#showcase .paper-sheet{padding:18px 13px}
+#showcase #mdt-route .caption,#showcase #mdt-route .link{font-size:12px}
+}
+@media(max-width:500px){.brand{font-size:14px;gap:5px}.brand svg{width:26px}.mast button{padding:7px;font-size:13px}.lineup{gap:4px;padding:10px}.mast nav{gap:0}#showcase .layout{padding:10px 8px}#showcase .labelrow{margin:0 4px 6px}}
+@media(max-width:355px){.brand svg{display:none}.brand{font-size:13px}.mast button{padding:6px;font-size:12px}.jump b{font-size:12px}}
+</style>
+<div class="mast"><div class="lineup">
+<div class="brand"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M3 20Q24 -10 45 20Q24 50 3 20Z" fill="none" stroke="#245b9b" stroke-width="3.4"/><circle cx="24" cy="20" r="9" fill="#198574"/><path d="M24 15V25M19 20H29" stroke="white" stroke-width="2.8" stroke-linecap="round"/></svg>眼科 MDT 协作小助手</div>
+<nav aria-label="演示内容"><button data-mode="demo" aria-pressed="true">交互演示</button><button data-mode="flow" aria-pressed="false">流程图</button></nav>
+</div></div>
+<div class="layout" id="demo">
+<div class="info-col">
+<div class="headline"><div class="eyebrow">会诊协作方案 · 模拟演示</div>
+<h1>医生提交需求，中心统筹会诊</h1>
+<p class="intro">申请医生只需提交一次。眼科多学科诊疗中心负责邀请专家、协调时间地点和归档。申请医生可随时查看两轮进度和最终安排。</p></div>
+<section>
+<div class="labelrow"><h2>切换演示视角</h2><button class="restart" id="again"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17"/></svg>重新演示</button></div>
+<div class="switches">
+<button class="jump" data-page="home" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10L12 3 21 10V21H3ZM9 21V14H15V21"/></svg><span><b>登录后首页</b><small>林医生 · 五个工作日安排与待会诊患者</small></span></button><button class="jump" data-page="sender" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 3H15L19 7V21H5ZM9 11H15M9 15H13M14 3V8H19"/></svg><span><b>申请发出端</b><small>林医生 · 提交需求、查看回执与进度</small></span></button><button class="jump" data-page="center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21V7H8V3H16V7H21V21ZM9 21V16H15V21M10 10H14M12 8V12"/></svg><span><b>MDT 中心</b><small>周医生 · 代发、补邀、协调与归档</small></span></button><button class="jump" data-page="receiver" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5H21V19H3ZM3 6L12 13 21 6"/></svg><span><b>申请接收端</b><small>陈医生 · 回复邀请、确认时间地点</small></span></button><button class="jump" data-page="staff" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 10a4 4 0 1 0 0-8 4 4 0 1 0 0 8ZM1 21V19A7 7 0 0 1 15 19V21M16 3a4 4 0 0 1 0 7M18 13Q23 14 23 21"/></svg><span><b>中心成员首页</b><small>周医生 · 仅中心成员可见专属入口</small></span></button>
+</div>
+<p class="mobile-tip" id="hint"></p>
+</section>
+<section class="reminders">
+<h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 4 1 5 2 7H4c1-2 2-3 2-7ZM10 20q2 3 4 0M12 2v2"/></svg>微信服务通知 · 催办对象</h2>
+<p>以下催办只发给<strong>已绑定微信且有可用订阅额度的中心医生</strong>，不发给原申请医生。</p>
+<button data-example="2">各科室人数达标，提醒中心填写确认单<span>查看 ›</span></button>
+<button data-example="7">首轮拒绝导致人数不足，提醒中心补邀<span>查看 ›</span></button>
+<div id="updates" class="status" aria-live="polite">确认单被拒时，仍由中心重新协调，最多发送三次。</div>
+</section>
+</div>
+<div class="device"><div id="mdt-desk">
+<style>
+#mdt-desk{container-type:inline-size}
+#mdt-desk .preview-nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;align-items:center}
+#mdt-desk .screen-wrap{padding:0;display:flex;justify-content:center}
+#mdt-desk .screen{--ink:light-dark(#203956,#ecf3ff);--sub:light-dark(#576d85,#b6c8dd);--bg:light-dark(#f0f6fd,#142234);--sheet:light-dark(#fff,#20354c);--key:light-dark(#1c538f,#a5ceff);--line:light-dark(#dce6f3,#384f69);--soft:light-dark(#eaf3ff,#294566);--navy:light-dark(#1e508a,#214878);--send:light-dark(#159357,#4dd69a);--recv:light-dark(#f2bf32,#ffd862);--radius:16px;color:var(--ink);width:min(100%,410px);border-radius:24px;overflow:hidden;background:var(--bg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 4px 22px light-dark(#2146741c,#0004);font-variant-numeric:tabular-nums}
+#mdt-desk .screen *{box-sizing:border-box}
+#mdt-desk .screen button,#mdt-desk .screen input,#mdt-desk .screen select{font:inherit;letter-spacing:normal;cursor:pointer;color:inherit;min-width:0;background:none;border:0;margin:0;padding:0;border-radius:0}
+#mdt-desk .screen button:hover{filter:brightness(.94);text-decoration:underline;text-underline-offset:3px}
+#mdt-desk .screen .bar{display:grid;grid-template-columns:54px 1fr 54px;align-items:center;text-align:center;background:var(--navy);color:#fff;min-height:52px;font-weight:600;font-size:16px;padding:0 10px}
+#mdt-desk .bar button{font-size:14px;min-height:44px;text-align:left}
+#mdt-desk .capsule{border:1px solid #ffffff55;border-radius:20px;font-size:11px;line-height:25px;white-space:nowrap;background:#102c5530}
+#mdt-desk .screen .inside{padding:12px;display:grid;gap:11px;min-height:460px;align-content:start}
+#mdt-desk .box{background:var(--sheet);border-radius:var(--radius);padding:15px;box-shadow:0 2px 9px #12356808;min-width:0}
+#mdt-desk .row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#mdt-desk .screen h3{font-family:inherit;color:var(--ink);font-size:17px;font-weight:600;line-height:1.45;margin:0}
+#mdt-desk .muting{font-size:12px;color:var(--sub);font-weight:400}
+#mdt-desk .screen .entry{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:11px;background:var(--soft);color:var(--key);font-size:15px;font-weight:600;text-align:left;gap:8px;min-height:45px}
+#mdt-desk .screen .portals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#mdt-desk .screen .center{background:var(--navy);color:white;grid-column:1/-1}
+#mdt-desk .num{display:inline-block;vertical-align:middle;border-radius:12px;background:#b42d3a;color:white;padding:0 6px;font-size:12px;line-height:18px;margin-left:5px;min-width:18px;text-align:center}
+#mdt-desk .screen .legend{display:flex;gap:16px;font-size:12px;margin:10px 0;color:var(--sub)}
+#mdt-desk .swatch{display:inline-block;width:10px;height:10px;margin-right:5px;background:var(--send);border-radius:50%}
+#mdt-desk .swatch.in{background:var(--recv);border-radius:2px}
+#mdt-desk .screen .week{display:grid;grid-template-columns:32px repeat(5,minmax(0,1fr));gap:5px;align-items:center;text-align:center;font-size:12px}
+#mdt-desk .screen .week button{min-height:43px;border-radius:9px;background:var(--bg);display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap}
+#mdt-desk .screen .week button[aria-pressed=true]{outline:2px solid var(--key);outline-offset:0}
+#mdt-desk .week em{font-style:normal;font-size:13px;font-weight:600;border-radius:7px;min-width:21px;line-height:26px}
+#mdt-desk .week .from{background:var(--send);color:light-dark(#fff,#0c3424);border-radius:15px}
+#mdt-desk .week .to{background:var(--recv);color:#4b3504;border-radius:4px}
+#mdt-desk .screen .tabs{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;margin:12px 0 0}
+#mdt-desk .screen .tabs button{flex:1;border-radius:8px;font-size:13px;min-height:36px;color:var(--sub)}
+#mdt-desk .screen .tabs button[aria-pressed=true]{background:var(--sheet);color:var(--key);font-weight:600;box-shadow:0 1px 4px #183e6b1a}
+#mdt-desk .item{margin-top:11px;padding-top:11px;border-top:1px solid var(--line);line-height:1.7;overflow-wrap:anywhere}
+#mdt-desk .item b,#mdt-desk .screen .small{color:var(--key);font-weight:600}
+#mdt-desk .screen .small{font-size:13px;min-height:30px}
+#mdt-desk .when{background:var(--soft);color:var(--key);font-weight:600;padding:8px 10px;border-radius:9px;margin-top:7px}
+#mdt-desk .screen .primary{background:var(--navy);color:#fff;border-radius:10px;width:100%;min-height:43px;margin-top:12px;font-weight:600}
+#mdt-desk .screen .formfield{display:grid;gap:5px;font-size:13px;margin-top:10px;color:var(--sub)}
+#mdt-desk .screen input,#mdt-desk .screen select{background:var(--sheet);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:8px;width:100%;font-size:16px;min-height:42px}
+#mdt-desk .screen .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mdt-desk details>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:600;font-size:16px}
+#mdt-desk summary::-webkit-details-marker{display:none}
+#mdt-desk details>summary::after{content:"›";color:var(--key);font-size:20px;line-height:1}
+#mdt-desk details[open]>summary::after{transform:rotate(90deg)}
+#mdt-desk .track{height:7px;border-radius:5px;background:var(--line);margin:5px 0 9px;overflow:hidden}
+#mdt-desk .track div{height:100%;background:light-dark(#4682c6,#76afea);border-radius:5px}
+#mdt-desk .screen .state{font-size:12px;font-weight:500;color:var(--key);background:var(--soft);padding:3px 8px;border-radius:7px}
+#mdt-desk .screen .msg{color:var(--key);font-weight:500;font-size:13px}
+#mdt-desk .screen .note{color:light-dark(#a43131,#ffa69e);font-size:13px}
+#mdt-desk .screen .choice{display:flex;gap:10px;align-items:center;margin-top:10px}
+#mdt-desk .screen .choice button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:8px;margin:0}
+@container(max-width:370px){#mdt-desk .screen .inside{padding:8px}#mdt-desk .box{padding:11px}#mdt-desk .screen .entry{font-size:14px;padding:9px}#mdt-desk .screen .week{gap:3px}#mdt-desk .week em{min-width:18px}#mdt-desk .screen .bar{font-size:15px;grid-template-columns:46px 1fr 46px}#mdt-desk .screen .tabs button{font-size:12px}}
+</style>
+<div class="screen-wrap"><div class="screen" aria-label="MDT 协作小助手" aria-live="polite"></div></div>
+<script>
+(()=>{
+const root=document.getElementById('showcase');
+const screen=root.querySelector('.screen');
+const names={sender:'林医生 · 青光眼科',center:'周医生 · 眼科多学科诊疗中心',receiver:'陈医生 · 眼底病中心'};
+const titles={home:'请选择使用端',sender:'申请发出端',center:'眼科多学科诊疗中心',receiver:'申请接收端'};
+const days=['周一','周二','周三','周四','周五'];
+const doctors='角膜病科 · 张医生、王医生；眼底病中心 · 陈医生';
+const sample={id:'QG0026',owner:'sender',sex:'女',age:56,reason:'青光眼合并角膜病变',need:'角膜病科 2 人、眼底病中心 1 人',named:'未指定',time:'周三下午或周四上午',place:'南区或西区',stage:3,round:1,day:2,clock:'14:30',room:'南区 13D',stamp:'12/10 10:15',sent:'12/11 09:20',people:doctors};
+const cases=[
+{...sample,id:'QG0027',sex:'男',age:61,reason:'视力下降，评估手术方案',stage:0,stamp:'12/11 09:50',named:'眼底病中心 · 陈医生'},
+sample,
+{...sample,id:'QG0025',age:63,reason:'角膜水肿伴眼压升高',stage:4,day:0,clock:'09:00',stamp:'12/10 09:30',sent:'12/10 15:20'},
+{...sample,id:'QG0024',age:49,sex:'男',stage:2,reason:'复杂眼外伤术前评估',stamp:'12/10 08:40'},
+{...sample,id:'QG0023',age:60,stage:1,reason:'评估联合手术时机',stamp:'12/09 16:30'},
+{...sample,id:'QG0022',stage:7,age:64,sex:'男',reason:'角膜病变术前会诊',named:'眼底病中心 · 刘医生',declined:'门诊时间冲突',rejectedBy:'刘医生',stamp:'12/09 14:20'}];
+const labels=['待中心代发','首轮邀请中','待发确认单','时间地点确认中','待中心归档','已归档','请会诊失败','待补邀专家'];
+const extras=[
+{...sample,id:'YD0018',age:52,sex:'男',day:0,clock:'10:30',room:'西区 3 层',reason:'视网膜病变合并高眼压',people:'青光眼科 · 林医生；角膜病科 · 张医生',kind:1},
+{...sample,id:'QG0021',age:65,day:1,clock:'15:30',room:'南区 8 层',reason:'术后眼压控制评估',people:'眼底病中心 · 孙医生；角膜病科 · 赵医生',kind:0},
+{...sample,id:'JM0012',age:47,day:4,clock:'09:30',room:'西区 5 层',reason:'角膜移植术前评估',people:'青光眼科 · 林医生；白内障一科 · 刘医生',kind:1}];
+let page='home',role='sender',kind=0,slot=-1,notice='',opened='',inbox='本人';
+const badge=count=>count?'<span class="num">'+count+'</span>':'';
+const action=(label,key,style='primary')=>'<button type="button" class="'+style+'" data-action="'+key+'">'+label+'</button>';
+const section=(label,content,expanded=false,id='')=>'<details class="box" data-section="'+id+'" '+(expanded?'open':'')+'><summary><span>'+label+'</span></summary>'+content+'</details>';
+const muted=value=>'<div class="muting">'+value+'</div>';
+const dateText=item=>'12/'+(14+item.day)+' '+days[item.day]+' '+item.clock;
+const when=item=>'<div class="when">'+dateText(item)+'　'+item.room+'</div>';
+const basic=item=>'<div class="row"><b>'+item.id+'</b><span class="muting">'+item.sex+' · '+item.age+' 岁</span></div><div>'+item.reason+'</div>';
+const scheduleItem=item=>'<div class="item">'+basic(item)+when(item)+muted('参与专家：'+item.people)+'</div>';
+const empty=label=>'<div class="item muting">'+label+'</div>';
+const inProgress=item=>item.stage>=1&&item.stage<=3;
+const complete=item=>[4,5].includes(item.stage);
+const centerTodo=()=>cases.filter(item=>[0,2,4,7].includes(item.stage)).length;
+const receivable=item=>item.owner!=='receiver'&&(item.id!=='QG0022'||!!item.substitute||item.declined&&!item.rejectedBy)&&(!item.custom||(item.need===sample.need&&(item.named==='未指定'||item.named.includes('陈医生'))));
+const receiverTodo=()=>cases.filter(item=>receivable(item)&&[1,3].includes(item.stage)&&(!item.declined||item.rejectedBy)).length;
+function home(){
+ const linked=cases.filter(item=>complete(item)&&(role===item.owner||(role==='receiver'&&receivable(item)&&(!item.declined||item.rejectedBy)))).map(item=>({...item,kind:role===item.owner?0:1}));
+ const all=linked.concat(role==='sender'?extras:[]);
+ const pick=item=>item.day*2+Number(item.clock>='12:00');
+ const filtered=all.filter(item=>slot===-1||pick(item)===slot);
+ const tab=mode=>'<button data-action="kind:'+mode+'" aria-pressed="'+(kind===mode)+'"><i class="swatch '+(mode?'in':'')+'"></i>本人'+(mode?'收到':'发出')+'的会诊 '+filtered.filter(item=>item.kind===mode).length+'</button>';
+ let grid='<div class="week"><span></span>'+days.map((day,index)=>'<div>'+day+muted('12/'+(14+index))+'</div>').join('');
+ ['上午','下午'].forEach((part,half)=>{
+ grid+='<span>'+part+'</span>';
+ days.forEach((day,index)=>{
+ const key=index*2+half;
+ const counts=[0,1].map(mode=>all.filter(item=>pick(item)===key&&item.kind===mode).length);
+ grid+='<button data-action="slot:'+key+'" aria-label="'+day+part+'，本人发出'+counts[0]+'场，收到'+counts[1]+'场" aria-pressed="'+(slot===key)+'">'+(counts[0]?'<em class="from">'+counts[0]+'</em>':'')+(counts[1]?'<em class="to">'+counts[1]+'</em>':'')+(!counts[0]&&!counts[1]?'<span class="muting">—</span>':'')+'</button>';
+ });
+ });
+ const items=filtered.filter(item=>item.kind===kind);
+ return '<div class="box"><div class="row"><h3>'+names[role]+'</h3></div><div class="portals">'+action('申请发出端　›','sender','entry')+action('<span>申请接收端'+badge(role==='receiver'?receiverTodo():0)+'</span>›','receiver','entry')+(role==='center'?action('<span>眼科多学科诊疗中心'+badge(centerTodo())+'</span>›','center','entry center'):'')+'</div></div>'+
+ '<div class="box"><div class="row"><h3>未来五个工作日会诊安排</h3><span class="muting">共 '+all.length+' 场</span></div><div class="legend"><span><i class="swatch"></i>本人发出</span><span><i class="swatch in"></i>本人收到</span></div>'+grid+'</div></div>'+
+ '<div class="box"><div class="row"><h3>待会诊患者</h3>'+(slot===-1?muted('时间地点已确认'):action(days[Math.floor(slot/2)]+(slot%2?'下午':'上午')+' ×','all','small'))+'</div><div class="tabs">'+tab(0)+tab(1)+'</div>'+(items.map(scheduleItem).join('')||empty('暂无符合条件的会诊'))+'</div>';
+}
+function meter(title,count,total){
+ return '<div class="row"><strong>'+title+'</strong><span>'+(total?count+' / '+total:'未发出')+'</span></div><div class="track"><div style="width:'+(total?count/total*100:0)+'%"></div></div>';
+}
+function progress(item){
+ const stage=item.stage;
+ const confirmed=complete(item);
+ if(item.custom&&stage===1&&(!receivable(item)||item.need!==sample.need))return muted('中心已代发 · 等待受邀专家回复');
+ if(!stage)return '<div class="when">需求已提交，等待中心代发</div>';
+ const sent=stage>=3&&stage<=6;
+ const waiting=stage===1||stage===7;
+ return '<div class="item">'+meter('首轮会诊申请',waiting?2:3,3)+muted('角膜病科 2/2　·　眼底病中心 '+(waiting?'0':'1')+'/1')+
+ '<div style="height:11px"></div>'+meter('时间地点确认'+(sent?' · 第 '+item.round+' 次':''),confirmed?3:sent?2:0,sent?3:0)+
+ (sent?muted('中心发出：'+item.sent)+when(item)+muted(confirmed?'全员已确认':stage===6?'本次会诊未达成':'张医生、王医生已确认，等待陈医生回复'):'')+
+ (confirmed?muted('参与专家：'+item.people):'')+
+ (item.reject?'<div class="note">陈医生上次拒绝：'+item.reject+'</div>':'')+
+ '<details style="margin-top:10px"><summary style="font-size:14px">首轮专家回执</summary>'+muted('角膜病科 · 张医生　同意 · 周三下午 / 南区')+muted('角膜病科 · 王医生　同意 · 周三下午 / 南区')+(item.declined?muted('眼底病中心 · '+(item.rejectedBy||'陈医生')+'　拒绝 · '+item.declined):'')+(stage===7?'':muted('眼底病中心 · '+(item.substitute||'陈医生')+'　'+(stage===1?'待回复':'同意 · '+(item.preference||'周三下午 / 南区'))))+'</details></div>';
+}
+function info(item){
+ return '<div class="item"><div class="row"><b>'+item.id+' · '+item.sex+' · '+item.age+' 岁</b><span class="state">'+labels[item.stage]+'</span></div>'+item.reason+muted(names[item.owner]+'　'+item.stamp+' 提交')+muted('需求：'+item.need)+muted('指定专家：'+item.named)+muted('意向：'+item.time+' / '+item.place)+'</div>';
+}
+function field(label,name,value='',type='text',optional=false){
+ return '<label class="formfield">'+label+'<input name="'+name+'" type="'+type+'" value="'+value+'" '+(optional?'':'required')+' maxlength="50" '+(type==='number'?'min="0" max="130"':'')+'></label>';
+}
+function form(item,content,label,task){
+ return '<form data-task="'+task+'" data-id="'+item.id+'">'+content+'<button type="submit" class="primary">'+label+'</button></form>';
+}
+function sender(){
+ const submit=muted('模拟病例 · 演示完整流程请保留默认科室与人数，使用虚构信息。')+form({id:'new'},'<div class="pair"><label class="formfield">性别<select name="sex"><option>女</option><option>男</option></select></label>'+field('年龄','age','58','number')+'</div>'+field('会诊原因','reason','复杂青光眼术前评估')+field('所需科室及人数','need','角膜病科 2 人、眼底病中心 1 人')+field('指定专家（选填）','named','','text',true)+field('意向时间','time','周三下午或周四上午')+field('意向地点','place','南区或西区'),'提交至眼科多学科诊疗中心','new');
+ const current=cases.filter(item=>item.owner===role&&(item.stage<=3||item.stage===7));
+ const records=cases.filter(item=>item.owner===role&&item.stage>3&&item.stage<7);
+ const read=item=>section(item.id+' · '+labels[item.stage],info(item)+progress(item),item.id==='QG0026','case-'+item.id);
+ return muted(names[role])+section('填写 MDT 申请单',submit,!current.length,'new')+section('会诊进度 · '+current.length,muted('由 MDT 中心协调，您无需操作')+current.map(read).join(''),!!current.length,'tracking')+section('已结束的申请 · '+records.length,records.map(read).join('')||empty('暂无记录'),false,'history');
+}
+function centerCard(item){
+ let controls='';
+ if(!item.stage)controls=action('代发首轮会诊申请','send:'+item.id);
+ if(item.stage===7)controls=muted('眼底病中心缺 1 人 · '+(item.rejectedBy||'陈医生')+'拒绝：'+item.declined)+action('补邀眼底病中心 · '+(item.rejectedBy?'陈医生':'孙医生'),'replace:'+item.id);
+ if(item.stage===2)controls=form(item,'<div class="pair"><label class="formfield">会诊日期<select name="day">'+days.map((day,index)=>'<option value="'+index+'" '+(index===item.day?'selected':'')+'>12/'+(14+index)+' '+day+'</option>').join('')+'</select></label>'+field('会诊时间','clock',item.clock,'time')+'</div>'+field('会诊地点','room',item.room),'向首轮同意的 3 位专家发送第 '+item.round+' 次确认单','confirm');
+ if(item.stage===4)controls=action('归档至信息管理端','archive:'+item.id);
+ return info(item)+(item.stage?progress(item):muted('指定科室仅发给指定专家，其他科室群发'))+controls;
+}
+function center(){
+ const groups=[['待代发首轮申请',[0]],['待补邀专家',[7]],['首轮邀请中',[1]],['待发时间地点确认单',[2]],['时间地点确认中',[3]],['全员已确认 · 待归档',[4]],['已归档',[5]],['请会诊失败',[6]]];
+ return '<div class="box"><h3>中心工作台</h3>'+muted('周医生 · 本科室成员共享待办')+'</div>'+groups.map(([name,states])=>{
+ const list=cases.filter(item=>states.includes(item.stage));
+ const state=states[0];
+ if((state===6||state===7)&&!list.length)return '';
+ return section(name+([0,2,4,7].includes(state)?badge(list.length):' · '+list.length),list.map(centerCard).join('')||empty('暂无申请'),opened?opened==='group'+state:state===0,'group'+state);
+ }).join('');
+}
+function receiver(){
+ if(role!=='receiver'){
+ const past=role==='sender'?extras.filter(item=>item.kind===1):[];
+ return '<div class="box"><h3>'+names[role]+'</h3><div class="tabs">'+['本人','科室'].map(tab=>'<button data-action="inbox:'+tab+'" aria-pressed="'+(inbox===tab)+'">'+tab+'</button>').join('')+'</div></div>'+
+ section(inbox==='本人'?'本人待处理':'待处理申请单',empty('暂无待处理申请'),true)+
+ section(inbox==='本人'?'本人已处理':'已被处理申请单',past.map(item=>'<div class="item">'+basic(item)+muted(inbox==='本人'?'已同意 · 最终安排请在首页查看':'已被受理')+'</div>').join('')||empty('暂无记录'))+
+ (inbox==='本人'?section('已拒绝患者',empty('暂无拒绝记录')):'');
+ }
+ const eligible=cases.filter(receivable);
+ const current=eligible.filter(item=>(!item.declined||item.rejectedBy)&&(item.stage===3?inbox==='本人':item.stage===1&&(item.named==='未指定'?'科室':'本人')===inbox));
+ const reply=item=>'<div class="item">'+basic(item)+muted('青光眼科 · 林医生申请　MDT 中心代发')+
+ (item.stage===3?'<strong>时间地点确认单 · 第 '+item.round+' 次</strong>'+when(item)+muted('已确认 2/3 · '+item.sent+' 发出')+action('同意时间地点','agree:'+item.id):muted('首轮邀请 · '+item.time+' / '+item.place)+form(item,field('意向时间','time','周三下午')+field('意向地点','place','南区'),'同意并提交意向','accept'))+
+ '<details style="margin-top:10px"><summary class="note">拒绝并填写原因</summary>'+form(item,field('拒绝原因','reason'),'提交给 MDT 中心','decline')+'</details></div>';
+ const pending=eligible.filter(item=>(!item.declined||item.rejectedBy)&&item.stage===3).length;
+ const personal=pending+eligible.filter(item=>(!item.declined||item.rejectedBy)&&item.stage===1&&item.named!=='未指定').length;
+ const processed=eligible.filter(item=>item.stage>=2&&item.stage<=5&&(!item.declined||item.rejectedBy)&&!item.reject);
+ const refused=eligible.filter(item=>(item.declined&&!item.rejectedBy)||item.reject);
+ return '<div class="box"><h3>'+names.receiver+'</h3><div class="tabs">'+['本人','科室'].map((tab,index)=>'<button data-action="inbox:'+tab+'" aria-pressed="'+(inbox===tab)+'">'+tab+badge(index?receiverTodo()-personal:personal)+'</button>').join('')+'</div></div>'+
+ section((inbox==='本人'?'本人待处理':'待处理申请单')+badge(current.length),current.map(reply).join('')||empty('暂无待处理申请'),true,'pending')+
+ (inbox==='本人'?section('本人已处理 · '+processed.length,processed.map(item=>info(item)+progress(item)).join('')||empty('暂无记录'),false,'done')+section('已拒绝患者 · '+refused.length,refused.map(item=>info(item)+muted('拒绝原因：'+(item.declined||item.reject))).join('')||empty('暂无拒绝记录'),false,'refused'):section('已被处理申请单',eligible.filter(item=>item.stage>=2||item.declined).map(item=>'<div class="item">'+basic(item)+muted(item.declined&&!item.rejectedBy?'本人已拒绝':'首轮已受理')+'</div>').join('')||empty('暂无记录'),false,'dept'));
+}
+function render(){
+ screen.scrollTop=0;
+ root.querySelector('#hint').textContent=hints[page==='home'&&role==='center'?'staff':page];
+ root.querySelectorAll('[data-page]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.page===(page==='home'&&role==='center'?'staff':page)));
+ screen.innerHTML='<div class="bar">'+(page==='home'?'<span></span>':action('‹ 首页','back','back'))+'<span>'+titles[page]+'</span><span class="capsule" aria-hidden="true">••• │ ◉</span></div><div class="inside">'+(notice?'<div class="box msg" role="status">'+notice+'</div>':'')+({home,sender,center,receiver}[page])()+'</div>';
+}
+const initialCases=JSON.stringify(cases);
+const updateBox=root.querySelector('#updates');
+const initialMessage=updateBox.textContent;
+const hints={home:'绿色代表本人发出，黄色代表本人收到。点击日历时段可筛选下方患者。',staff:'仅眼科多学科诊疗中心成员有中心入口。代发的会诊不计入个人日历。',sender:'提交后，切换至 MDT 中心查看待代发申请。',center:'中心统一代发、补邀、协调时间地点并归档。',receiver:'本人处理确认单及指定邀请，科室处理群发邀请。'};
+function notifyCenter(item,task){
+ updateBox.textContent='模拟微信服务通知：'+item.id+' · '+task+'。收件人：中心医生。原申请医生不收此催办。';
+}
+function mode(target){
+ root.querySelector('#demo').hidden=target!=='demo';
+ root.querySelector('#flow').hidden=target!=='flow';
+ root.querySelectorAll('nav [data-mode]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.mode===target));
+ window.scrollTo(0,0);
+}
+function go(target){
+ page=target==='staff'?'home':target;role=target==='staff'?'center':page==='home'?'sender':page;kind=role==='receiver'?1:0;slot=-1;opened='';inbox='本人';notice='';
+}
+root.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ if(button.dataset.mode){mode(button.dataset.mode);return;}
+ if(button.id==='again'){cases.splice(0,cases.length,...JSON.parse(initialCases));updateBox.textContent=initialMessage;go('home');render();return;}
+ if(button.dataset.example){
+ const stage=Number(button.dataset.example);
+ go('center');opened='group'+stage;
+ const candidate=cases.find(item=>item.stage===stage);
+ notice=candidate?'模拟微信服务通知 · '+candidate.id+'<br>'+(stage===7?'请补邀眼底病中心专家':candidate.reject?'请调整并重发时间地点确认单':'请尽快填写时间地点确认单')+'<br>收件人：中心医生的绑定微信':'当前没有此类待办，可点击“重新演示”恢复示例。';
+ render();
+ if(window.innerWidth<=840)screen.scrollIntoView({block:'start'});
+ return;
+ }
+ if(button.dataset.page){go(button.dataset.page);render();return;}
+ if(!button.dataset.action)return;
+ const [command,value]=button.dataset.action.split(':');
+ const item=cases.find(record=>record.id===value);
+ notice='';
+ if(['center','sender','receiver'].includes(command)){page=command;opened='';inbox='本人';}
+ if(command==='back'){page='home';slot=-1;kind=role==='receiver'?1:0;}
+ if(command==='kind')kind=Number(value);
+ if(command==='all')slot=-1;
+ if(command==='slot'){slot=slot===Number(value)?-1:Number(value);if(slot!==-1){const target=button.querySelector('.from')?0:button.querySelector('.to')?1:kind;kind=target;}}
+ if(command==='inbox')inbox=value;
+ if(command==='send'&&item?.stage===0){item.stage=1;opened='group1';notice=item.id+' · 已代发，等待首轮专家回执';}
+ if(command==='replace'&&item?.stage===7){item.stage=1;item.substitute=item.rejectedBy?'陈医生':'孙医生';item.people=doctors.replace('陈医生',item.substitute);opened='group1';notice=item.id+' · 已向'+item.substitute+'发出补邀，原同意的两位专家保留';}
+ if(command==='archive'&&item?.stage===4){item.stage=5;opened='group5';notice=item.id+' · 已归档，首页仍保留会诊安排';}
+ if(command==='agree'&&item?.stage===3){item.stage=4;notice=item.id+' · 全员确认，双方首页已更新，等待中心归档';}
+ render();
+});
+const safe=value=>String(value).trim().replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+screen.addEventListener('submit',event=>{
+ event.preventDefault();
+ const target=event.target;
+ const values=Object.fromEntries([...new FormData(target)].map(([key,value])=>[key,safe(value)]));
+ const item=cases.find(record=>record.id===target.dataset.id);
+ const task=target.dataset.task;
+ if(task==='new'){
+ const id='QG'+String(28+cases.length-6).padStart(4,'0');
+ cases.unshift({...sample,...values,id,owner:role,custom:true,declined:'',substitute:'',preference:'',named:values.named||'未指定',stage:0,round:1,reject:'',stamp:'12/11 11:00'});
+ notice=id+' · 已提交至中心，尚未发给专家';
+ }
+ if(task==='confirm'&&item?.stage===2){Object.assign(item,values,{day:Number(values.day),stage:3,sent:'12/11 11:10'});opened='group3';notice=item.id+' · 已发送至 3 位专家的本人页面，模拟其中 2 位已确认';}
+ if(task==='accept'&&item?.stage===1){item.preference=values.time+' / '+values.place;item.stage=2;notifyCenter(item,'请尽快填写时间地点确认单');notice=item.id+' · 意向已交中心，各科室人数已达标';}
+ if(task==='decline'&&item?.stage===1){item.declined=values.reason;item.stage=7;item.rejectedBy='';item.substitute='';notice=item.id+' · 眼底病中心人数不足，已提醒中心补邀';notifyCenter(item,'请补邀眼底病中心专家');}
+ if(task==='decline'&&item?.stage===3){item.reject=values.reason;if(item.round<3){item.stage=2;item.round++;notifyCenter(item,'请调整并重发时间地点确认单');notice=item.id+' · 等待中心重新协调';}else{item.stage=6;notice=item.id+' · 请会诊失败，不进管理归档';}}
+ render();
+});
+render();
+})();
+</script>
+</div><div class="disclaimer">仅供演示 · 请勿输入真实患者信息 · 不发送真实微信消息</div></div>
+</div>
+<div class="flow-view" id="flow" hidden><div class="paper-sheet"><div id="mdt-route">
+<style>
+#mdt-route{--out:var(--viz-series-1);--back:var(--viz-series-2);--edge:color-mix(in srgb,var(--foreground) 49%,var(--background));--paper:var(--background);--rule:color-mix(in srgb,var(--foreground) 21%,var(--background));container-type:inline-size;line-height:1.55;color:var(--foreground)}
+#mdt-route .roles{display:grid;grid-template-columns:1fr 16% 1.2fr 16% 1fr;align-items:start;margin:14px 0 20px}
+#mdt-route .role{text-align:center}
+#mdt-route .sketch{display:block;width:100%;height:102px;stroke:var(--edge);fill:var(--paper);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+#mdt-route .role strong{display:block;font-size:15px;margin:4px 0;font-weight:600}
+#mdt-route .caption{font-size:12px;color:var(--muted-foreground)}
+#mdt-route .link{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12px;line-height:1.4;gap:3px;padding-top:17px}
+#mdt-route .link svg{display:block;width:100%;height:14px;overflow:visible}
+#mdt-route .next{stroke:var(--out)}
+#mdt-route .reply{stroke:var(--back)}
+#mdt-route .condition{text-align:center;background:color-mix(in srgb,var(--out) 9%,var(--background));padding:9px;border-radius:8px;font-size:14px;font-weight:500}
+#mdt-route .paths{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:10px}
+#mdt-route .paths section{position:relative;padding-top:22px;font-size:13px}
+#mdt-route .paths section::before{content:"";position:absolute;top:0;left:50%;height:16px;border-left:1.5px solid var(--edge)}
+#mdt-route .paths section::after{content:"";position:absolute;top:9px;left:calc(50% - 3px);width:6px;height:6px;border-bottom:1.5px solid var(--edge);border-right:1.5px solid var(--edge);transform:rotate(45deg)}
+#mdt-route .paths b{font-weight:600;display:block;margin-bottom:4px}
+@container(max-width:610px){
+#mdt-route .roles{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+#mdt-route .role{display:grid;grid-template-columns:37% auto;align-items:center;text-align:left;gap:12px}
+#mdt-route .sketch{height:83px}
+#mdt-route .link{display:grid;grid-template-columns:calc(18.5% - 8px) 16px auto;grid-template-rows:1fr 1fr;gap:0 0;text-align:left;padding:0}
+#mdt-route .link svg{grid-row:1/3;width:44px;justify-self:center}
+#mdt-route .next{grid-column:1;transform:rotate(90deg);justify-self:end!important;margin-right:-14px}
+#mdt-route .reply{grid-column:2;transform:rotate(90deg)}
+#mdt-route .link span{grid-column:3;padding:2px 0 2px 18px}
+#mdt-route .paths{grid-template-columns:1fr;gap:0;text-align:left;border-left:1px solid var(--edge);margin-left:12px}
+#mdt-route .paths section{padding:10px 0 0 25px}
+#mdt-route .paths section::before{height:0;width:16px;top:20px;left:0;border-top:1px solid var(--edge)}
+#mdt-route .paths section::after{top:17px;left:9px;transform:rotate(-45deg)}
+#mdt-route .paths b{margin-bottom:0}
+}
+</style>
+<h2>MDT 会诊流程</h2>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mdt-go" orient="auto" markerWidth="8" markerHeight="10" refX="7" refY="5"><path d="M1 1L7 5 1 9" fill="none" stroke="var(--out)"/></marker>
+<marker id="mdt-in" orient="auto" markerWidth="8" markerHeight="10" refX="7" refY="5"><path d="M1 1L7 5 1 9" fill="none" stroke="var(--back)"/></marker>
+</defs></svg>
+<div class="roles">
+<div class="role">
+<svg class="sketch" viewBox="0 0 142 105" aria-hidden="true">
+<g transform="matrix(1 .25 -.55 .68 63 4)">
+<rect width="69" height="111" rx="6" y="4" fill="var(--rule)"/><rect width="69" height="111" rx="6"/>
+<path d="M23 7H46M9 45H60M9 55H44M9 65H60M9 75H53" stroke="var(--rule)" stroke-width="3"/>
+<path d="M10 18H59V34H10Z M11 86H58V100H11Z" fill="var(--out)" stroke="none"/>
+<path d="M28 93H42L37 89M42 93L37 97" fill="none" stroke="var(--paper)" stroke-width="2"/>
+</g></svg>
+<div><strong>申请发出端</strong><div class="caption">医生提交会诊需求<br>全程查看，无需协调或催办</div></div></div>
+<div class="link"><span>提交需求</span><svg class="next" aria-hidden="true"><line x1="5%" x2="95%" y1="7" y2="7" stroke-width="1.5" marker-end="url(#mdt-go)"/></svg><svg class="reply" aria-hidden="true"><line x1="95%" x2="5%" y1="7" y2="7" stroke-width="1.5" marker-end="url(#mdt-in)"/></svg><span>同步进度与结果</span></div>
+<div class="role">
+<svg class="sketch" viewBox="0 0 156 105" aria-hidden="true"><g transform="matrix(1 .25 -.55 .68 50 6)">
+<rect width="99" height="89" rx="5" y="7" fill="var(--rule)"/><rect width="99" height="89" rx="5" y="4"/><rect width="99" height="89" rx="5"/>
+<path d="M1 15V5Q1 1 5 1H94Q98 1 98 5V15Z" fill="var(--out)" stroke="none"/>
+<path d="M11 8H33" stroke="var(--paper)" stroke-width="3"/>
+<path d="M13 29H84M13 43H84" stroke="var(--rule)" stroke-width="6"/>
+<path d="M13 29H84" stroke="var(--out)" stroke-width="6"/><path d="M13 43H60" stroke="var(--back)" stroke-width="6"/>
+<path d="M11 55H87V80H11ZM11 67H87M30 55V80M49 55V80M68 55V80" stroke="var(--rule)"/>
+<path d="M32 57H47V65H32ZM51 69H66V78H51Z" fill="var(--back)" stroke="none"/>
+</g></svg>
+<div><strong>眼科多学科诊疗中心</strong><div class="caption">代发邀请、汇总回执<br>协调时间地点、手动归档</div></div></div>
+<div class="link"><span>首轮邀请与确认单</span><svg class="next" aria-hidden="true"><line x1="5%" x2="95%" y1="7" y2="7" stroke-width="1.5" marker-end="url(#mdt-go)"/></svg><svg class="reply" aria-hidden="true"><line x1="95%" x2="5%" y1="7" y2="7" stroke-width="1.5" marker-end="url(#mdt-in)"/></svg><span>意向与确认回执</span></div>
+<div class="role">
+<svg class="sketch" viewBox="0 0 142 105" aria-hidden="true">
+<g transform="matrix(1 .25 -.55 .68 68 6)"><rect width="64" height="106" rx="9" y="4" fill="var(--rule)"/><rect width="64" height="106" rx="9"/><path d="M24 7H40M9 21H55M9 31H42" stroke="var(--rule)" stroke-width="3"/>
+<circle cx="32" cy="59" r="18" fill="var(--back)" stroke="none"/><path d="M22 59L29 66 42 51" fill="none" stroke="var(--paper)" stroke-width="4"/><path d="M12 89H52" stroke="var(--rule)" stroke-width="5"/></g></svg>
+<div><strong>申请接收端</strong><div class="caption">群发进科室，指定进本人<br>二轮仅首轮同意者本人可见</div></div></div>
+</div>
+<div class="condition" style="background:#eaf6f3;color:#176358">首轮有人拒绝，且剩余人选不足 → 提醒中心补邀 → 保留已同意专家，补足缺额</div><div class="condition">各科室同意人数均达标后，中心向首轮同意的专家发送时间地点确认单</div>
+<div class="paths">
+<section><b>全员确认</b>双方首页同步最终安排<br>中心点击归档，管理端留存</section>
+<section><b>第 1 或 2 次有人拒绝</b>中心调整时间地点<br>重新发给首轮同意的全体专家</section>
+<section><b>第 3 次仍有人拒绝</b>标记“请会诊失败”<br>保留申请记录，不进管理归档</section>
+</div>
+</div>
+
+
+<div class="flow-foot">
+<strong>通知如何分配？</strong>
+<p>专家收到的是首轮邀请和时间地点确认单。补邀、填写或重发确认单的催办只发给中心医生的绑定微信。申请医生在小程序内查看进度，不承担催办任务。</p>
+<button class="start" data-mode="demo">体验三端协作　›</button>
+</div></div></div>
+</main>
+
+</body>
+</html>
